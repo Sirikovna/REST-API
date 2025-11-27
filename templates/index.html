@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .task-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.delete {
+            background: #dc3545;
+        }
+        button.delete:hover {
+            background: #c82333;
+        }
+        .task-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #007bff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tasks-list {
+            margin-top: 20px;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Task Manager</h1>
+        
+        <!-- Форма добавления задачи -->
+        <div class="task-form">
+            <h3>Добавить новую задачу</h3>
+            <input type="text" id="taskTitle" placeholder="Введите название задачи" style="width: 300px;">
+            <button onclick="addTask()">➕ Добавить задачу</button>
+        </div>
+
+        <!-- Сообщения -->
+        <div id="message"></div>
+
+        <!-- Список задач -->
+        <div class="tasks-list">
+            <h3>Список задач:</h3>
+            <div id="tasksContainer">
+                <!-- Задачи будут здесь -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Загрузить задачи при загрузке страницы
+        document.addEventListener('DOMContentLoaded', loadTasks);
+
+        // Функция загрузки всех задач
+        async function loadTasks() {
+            try {
+                const response = await fetch('/tasks');
+                const tasks = await response.json();
+                displayTasks(tasks);
+            } catch (error) {
+                showMessage('Ошибка загрузки задач', 'error');
+            }
+        }
+
+        // Функция отображения задач
+        function displayTasks(tasks) {
+            const container = document.getElementById('tasksContainer');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = '<p>Задач пока нет</p>';
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="task-item">
+                    <div>
+                        <strong>#${task.id}</strong>: ${task.title}
+                    </div>
+                    <div>
+                        <button onclick="viewTask(${task.id})">👁️ Посмотреть</button>
+                        <button class="delete" onclick="deleteTask(${task.id})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Функция добавления задачи
+        async function addTask() {
+            const titleInput = document.getElementById('taskTitle');
+            const title = titleInput.value.trim();
+
+            if (!title) {
+                showMessage('Введите название задачи', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ title: title })
+                });
+
+                if (response.ok) {
+                    const newTask = await response.json();
+                    showMessage(`Задача "${newTask.title}" создана!`, 'success');
+                    titleInput.value = '';
+                    loadTasks(); // Перезагружаем список
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при создании задачи', 'error');
+            }
+        }
+
+        // Функция просмотра задачи
+        async function viewTask(id) {
+            try {
+                const response = await fetch(`/tasks/${id}`);
+                if (response.ok) {
+                    const task = await response.json();
+                    alert(`Задача #${task.id}\nНазвание: ${task.title}`);
+                } else {
+                    showMessage('Задача не найдена', 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при загрузке задачи', 'error');
+            }
+        }
+
+        // Функция удаления задачи
+        async function deleteTask(id) {
+            if (!confirm('Удалить эту задачу?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/tasks/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('Задача удалена', 'success');
+                    loadTasks(); // Перезагружаем список
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка при удалении задачи', 'error');
+            }
+        }
+
+        // Функция показа сообщений
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
