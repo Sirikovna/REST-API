@@ -1,0 +1,55 @@
+### Получить информацию о API
+GET http://localhost:5000/
+
+### Получить все задачи (должен быть пустой массив)
+GET http://localhost:5000/tasks
+
+### Создать первую задачу
+POST http://localhost:5000/tasks
+Content-Type: application/json
+
+{
+    "title": "Изучить Flask REST API"
+}
+
+### Создать вторую задачу
+POST http://localhost:5000/tasks
+Content-Type: application/json
+
+{
+    "title": "Написать отчет по практике"
+}
+
+### Получить все задачи (должны увидеть 2 задачи)
+GET http://localhost:5000/tasks
+
+### Получить задачу по ID 1
+GET http://localhost:5000/tasks/1
+
+### Получить задачу по ID 2
+GET http://localhost:5000/tasks/2
+
+### Удалить задачу №1
+DELETE http://localhost:5000/tasks/1
+
+### Проверить что задача удалилась
+GET http://localhost:5000/tasks
+
+### Тест ошибок: Пустой title
+POST http://localhost:5000/tasks
+Content-Type: application/json
+
+{
+    "title": ""
+}
+
+### Тест ошибок: Без поля title
+POST http://localhost:5000/tasks
+Content-Type: application/json
+
+{
+    "description": "Нет title"
+}
+
+### Тест ошибок: Несуществующая задача
+GET http://localhost:5000/tasks/999

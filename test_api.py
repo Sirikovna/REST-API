@@ -5,7 +5,7 @@ BASE_URL = "http://localhost:5000"
 def test_api():
     """Тестирует все endpoints API"""
     
-    # 1. Получить информацию о API
+    # 1. Получить информацию о API 
     print("1. Получение информации о API:")
     response = requests.get(BASE_URL)
     print(f"Status: {response.status_code}")

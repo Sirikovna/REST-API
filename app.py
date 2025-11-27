@@ -6,7 +6,7 @@ configure_routes(app)
 
 @app.route('/')
 def home_page():
-    """Главная страница с интерфейсом"""
+    """Главная страница с интерфейсом""" 
     return render_template('index.html')
 
 if __name__ == '__main__':

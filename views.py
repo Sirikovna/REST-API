@@ -3,7 +3,7 @@ from data import get_all_tasks, get_task_by_id, create_task, delete_task
 
 def configure_routes(app):
     
-    @app.route('/api/tasks', methods=['GET'])
+    @app.route('/api/tasks', methods=['GET']) 
     def get_tasks_api():
         """API: Получить все задачи (JSON)"""
         tasks = get_all_tasks()
